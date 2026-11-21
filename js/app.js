@@ -928,9 +928,119 @@ async function nactiFilmyDoma() {
 function hledaciDoma(f) {
   return bezDiakritiky(
     [f.nazevCz, f.nazevOrig, f.rezie, f.rok, f.zanr,
-     f.cekarna && "cekarna", f.cesky && "cesky ceske cesko"]
+     f.cekarna && "cekarna", f.cesky && "cesky ceske cesko",
+     f.zeme, zemeCesky(f.zeme)]
       .filter(Boolean).join(" ")
   );
+}
+
+// Země původu (pole `zeme`, anglicky jako v OMDb: "France, Italy") → česká slova
+// do hledacího řetězce, ať jde psát "francie", "franc", "francouzský" i "francouzská".
+// Hodnota = [podstatné jméno, kmen přídavného jména]; kmen dostane koncovky -y/-a/-e.
+// Země, která tu chybí, se dá najít aspoň anglicky (pole `zeme` je v řetězci taky).
+// Nová země = nový řádek.
+const ZEME_CESKY = {
+  "United States": ["USA Amerika", "americk"],
+  "United Kingdom": ["Velká Británie Anglie", "britsk anglick"],
+  "France": ["Francie", "francouzsk"],
+  "Italy": ["Itálie", "italsk"],
+  "Germany": ["Německo", "německ"],
+  "West Germany": ["Německo NSR", "německ západoněmeck"],
+  "East Germany": ["Německo NDR", "německ východoněmeck"],
+  "Spain": ["Španělsko", "španělsk"],
+  "Portugal": ["Portugalsko", "portugalsk"],
+  "Czechoslovakia": ["Československo Česko", "československ česk"],
+  "Czech Republic": ["Česko", "česk"],
+  "Slovakia": ["Slovensko", "slovensk"],
+  "Poland": ["Polsko", "polsk"],
+  "Hungary": ["Maďarsko", "maďarsk"],
+  "Austria": ["Rakousko", "rakousk"],
+  "Switzerland": ["Švýcarsko", "švýcarsk"],
+  "Belgium": ["Belgie", "belgick"],
+  "Netherlands": ["Nizozemsko Holandsko", "nizozemsk holandsk"],
+  "Luxembourg": ["Lucembursko", "lucembursk"],
+  "Denmark": ["Dánsko", "dánsk"],
+  "Sweden": ["Švédsko", "švédsk"],
+  "Norway": ["Norsko", "norsk"],
+  "Finland": ["Finsko", "finsk"],
+  "Iceland": ["Island", "islandsk"],
+  "Ireland": ["Irsko", "irsk"],
+  "Greece": ["Řecko", "řeck"],
+  "Turkey": ["Turecko", "tureck"],
+  "Romania": ["Rumunsko", "rumunsk"],
+  "Bulgaria": ["Bulharsko", "bulharsk"],
+  "Yugoslavia": ["Jugoslávie", "jugoslávsk"],
+  "Serbia": ["Srbsko", "srbsk"],
+  "Croatia": ["Chorvatsko", "chorvatsk"],
+  "Bosnia and Herzegovina": ["Bosna", "bosensk"],
+  "Slovenia": ["Slovinsko", "slovinsk"],
+  "Soviet Union": ["SSSR Sovětský svaz Rusko", "sovětsk rusk"],
+  "Russia": ["Rusko", "rusk"],
+  "Ukraine": ["Ukrajina", "ukrajinsk"],
+  "Georgia": ["Gruzie", "gruzínsk"],
+  "Estonia": ["Estonsko", "estonsk"],
+  "Latvia": ["Lotyšsko", "lotyšsk"],
+  "Lithuania": ["Litva", "litevsk"],
+  "Japan": ["Japonsko", "japonsk"],
+  "China": ["Čína", "čínsk"],
+  "Hong Kong": ["Hongkong", "hongkongsk čínsk"],
+  "Taiwan": ["Tchaj-wan", "tchajwansk"],
+  "South Korea": ["Jižní Korea Korea", "korejsk jihokorejsk"],
+  "North Korea": ["Severní Korea", "severokorejsk"],
+  "India": ["Indie", "indick"],
+  "Iran": ["Írán", "íránsk"],
+  "Israel": ["Izrael", "izraelsk"],
+  "Lebanon": ["Libanon", "libanonsk"],
+  "Egypt": ["Egypt", "egyptsk"],
+  "Morocco": ["Maroko", "marock"],
+  "Tunisia": ["Tunisko", "tunisk"],
+  "Algeria": ["Alžírsko", "alžírsk"],
+  "Senegal": ["Senegal", "senegalsk"],
+  "South Africa": ["Jižní Afrika JAR", "jihoafrick"],
+  "Thailand": ["Thajsko", "thajsk"],
+  "Indonesia": ["Indonésie", "indonésk"],
+  "Philippines": ["Filipíny", "filipínsk"],
+  "Vietnam": ["Vietnam", "vietnamsk"],
+  "Singapore": ["Singapur", "singapursk"],
+  "Australia": ["Austrálie", "australsk"],
+  "New Zealand": ["Nový Zéland", "novozélandsk"],
+  "Canada": ["Kanada", "kanadsk"],
+  "Mexico": ["Mexiko", "mexick"],
+  "Cuba": ["Kuba", "kubánsk"],
+  "Brazil": ["Brazílie", "brazilsk"],
+  "Argentina": ["Argentina", "argentinsk"],
+  "Chile": ["Chile", "chilsk"],
+  "Colombia": ["Kolumbie", "kolumbijsk"],
+  "Uruguay": ["Uruguay", "uruguaysk"],
+  "Peru": ["Peru", "perusk"],
+  "Jamaica": ["Jamajka", "jamajsk"],
+  "Panama": ["Panama", "panamsk"],
+  "Guatemala": ["Guatemala", "guatemalsk"],
+  "Ivory Coast": ["Pobřeží slonoviny", "slonovinsk"],
+  "Mali": ["Mali", "malijsk"],
+  "Cameroon": ["Kamerun", "kamerunsk"],
+  "Zimbabwe": ["Zimbabwe", "zimbabwsk"],
+  "Burkina Faso": ["Burkina Faso", "burkinsk"],
+  "Mauritania": ["Mauritánie", "mauritánsk"],
+  "North Macedonia": ["Makedonie Severní Makedonie", "makedonsk"],
+  "Kazakhstan": ["Kazachstán", "kazašsk"],
+  "Mongolia": ["Mongolsko", "mongolsk"],
+  "Bhutan": ["Bhútán", "bhútánsk"],
+  "Afghanistan": ["Afghánistán", "afghánsk"],
+  "Palestine": ["Palestina", "palestinsk"],
+  "Saudi Arabia": ["Saúdská Arábie", "saúdsk"],
+  "United Arab Emirates": ["Spojené arabské emiráty SAE", "emirátsk"],
+  "Qatar": ["Katar", "katarsk"],
+};
+
+function zemeCesky(zeme) {
+  if (!zeme) return "";
+  return zeme.split(",").map((z) => {
+    const cz = ZEME_CESKY[z.trim()];
+    if (!cz) return "";
+    const tvary = cz[1].split(" ").flatMap((kmen) => [kmen + "y", kmen + "a", kmen + "e"]);
+    return [cz[0], ...tvary].join(" ");
+  }).join(" ");
 }
 
 // ID pro srdíčka ve filmotéce — vlastní prefix, ať se watchlist "na doma" nemíchá

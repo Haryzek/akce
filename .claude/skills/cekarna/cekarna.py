@@ -255,7 +255,7 @@ def dohledej(vstup, vystup):
 # ---------- zapis ----------
 
 POVINNA = ("nazevCz", "nazevOrig", "rok", "rezie", "zanr", "popis", "duvodSkore",
-           "estetickeSkore", "dobovaZatez", "hodnoceni", "imdbId")
+           "estetickeSkore", "dobovaZatez", "hodnoceni", "imdbId", "zeme")
 
 
 def zapis(hotove):
@@ -277,6 +277,9 @@ def zapis(hotove):
         if f["imdbId"] in ids or je_znamy(zname, f["nazevOrig"], f["rok"]):
             print(f"přeskakuji duplicitu: {f['nazevOrig']} ({f['rok']})")
             continue
+        # země jednotně jako ve filmotéce (OMDb občas píše "USA" místo "United States")
+        f["zeme"] = ", ".join("United States" if z.strip() == "USA" else z.strip()
+                              for z in f["zeme"].split(",") if z.strip())
         # zbytek kontraktu filmotéky, ať karta i dashboard mají, co čekají
         f.setdefault("trailerUrl", None)
         f.setdefault("vlastniRecenze", None)

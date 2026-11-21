@@ -382,6 +382,15 @@ Obdobně **příznak `cesky: true`** (česká/československá produkce — u č
 Country, ve filmotéce ručně u 9 filmů jako Marketa, Sedmikrásky, Kolja; Formanovy
 americké filmy NE) přidá do hledacího řetězce „cesky ceske cesko" → hledání „český".
 Čekárna bere i seriály (Vinyl, Babylon Berlin) — `zanr` začíná „Seriál, ".
+**Země původu** (pole `zeme`, anglicky jako OMDb `Country`: „France, Italy", hlavní
+země první, dobové názvy Soviet Union / West Germany / Czechoslovakia) má každý film
+filmotéky i čekárny. Appka ji jen hledá: tabulka `ZEME_CESKY` v `app.js` přeloží zemi
+na české jméno + kmen přídavného jména s koncovkami -y/-a/-e do hledacího řetězce
+(`zemeCesky`), takže sedí „francie", „franc", „francouzská" i „france"; koprodukce
+se najde pod každou zemí. Země mimo tabulku = najde se jen anglicky (nová = řádek).
+Filmotéka ji dostala jednorázově od AI (2026-11, po dávkách podle názvu+roku+režie),
+čekárna z OMDb; dolévá `support/pridej_zeme.py` (klíč `nazevOrig|rok`, hlídá, že se
+nic jiného nezmění), nové filmy z čekárny ji nesou rovnou (`/cekarna`, povinné pole).
 **Triáž filmotéky:** vedle štítku „čekárna" jsou tichá tlačítka **✓ beru** (štítek
 zmizí, film je dál normální člen filmotéky a vypadne z hledání „cekarna") a **✕ pryč**.
 Mazat jde **kterýkoli film** filmotéky — u běžných karet je ✕ pod srdíčkem, vynoří se

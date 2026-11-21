@@ -76,6 +76,8 @@ estetické skóre podle profilu, dobovou zátěž (dudlík), vážený průměr 
      "dobovaZatez": 1,
      "trailerUrl": "https://www.youtube.com/watch?v=…",
      "imdbId": "tt0167331",
+     "zeme": "France, Italy",           // OMDb Country 1:1 (anglicky, hlavní země první);
+                                        //   appka podle ní hledá „francouzský" (ZEME_CESKY)
      "cesky": true,                     // česká/československá produkce (OMDb Country
                                         //   obsahuje "Czech"); appka podle něj hledá „český"
      "hodnoceni": { … }                 // 1:1 z pracovního JSONu (imdb, metacritic,
@@ -105,4 +107,5 @@ estetické skóre podle profilu, dobovou zátěž (dudlík), vážený průměr 
 
 8. **Hlášení Bobovi** — krátce: co přibylo (název, rok, skóre), co bylo duplicitní,
    co se nenašlo a proč. V appce je najde ve filmotéce (pás), štítek „čekárna";
-   do hledání stačí napsat `cekarna` a ukážou se jen jeho přídavky, `český` = jen české.
+   do hledání stačí napsat `cekarna` a ukážou se jen jeho přídavky, `český` = jen české,
+   `francouzský`/`franc` = podle země původu.
