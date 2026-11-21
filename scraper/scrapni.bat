@@ -1,4 +1,6 @@
 @echo off
+REM --- spust se znovu minimalizovane (okno jde dolu do listy) ---
+if not "%~1"=="min" start "" /min "%~f0" min & exit /b
 REM ============================================================
 REM  Scraper akci - spousteni na dvojklik.
 REM  Otevre GUI: vyber typ akce + rozmezi datumu a klikni Spustit.

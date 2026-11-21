@@ -1,4 +1,6 @@
 @echo off
+REM --- spust se znovu minimalizovane (okno jde dolu do listy) ---
+if not "%~1"=="min" start "" /min "%~f0" min & exit /b
 chcp 65001 >nul
 title Akce - lokalni server
 cd /d "%~dp0"
