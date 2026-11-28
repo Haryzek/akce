@@ -2600,7 +2600,7 @@ function prekresliZebricek(zvyraznitId) {
   // na které by se zařadil (přesně jak to Bob popsal: "vyskočí nahoru z místa")
   const viditelne = ZEBRICEK.filter((id) => id !== ZEBRICEK_PENDING && druhVZebricku(id) === ZEB_ZALOZKA);
 
-  // čtvrtá záložka = koš smazaných filmů (žádné pořadí ani skóre, jen detail a vrátit)
+  // čtvrtá záložka = koš smazaných filmů (skóre jen na koukání, detail a vrátit)
   const vKosi = ZEB_ZALOZKA === "kos";
 
   let pendingHtml = "";
@@ -2618,12 +2618,24 @@ function prekresliZebricek(zvyraznitId) {
       </div>`;
   }
 
-  // koš: nejčerstvěji smazané nahoře (Set drží pořadí mazání)
+  // koš: seřazený podle skóre (nejvyšší nahoře) — Bob sem hází i dobré filmy, na které
+  // zrovna nebyla nálada, a vrací se k nim. Skóre = totéž číslo jako kolečko karty
+  // (Bobovo ze žebříčku, jinak AI, s dudlíkem po srážce). Při shodě / bez skóre
+  // rozhoduje čerstvost smazání (Set drží pořadí mazání, reverse = nejčerstvější první).
+  const skoreVKosi = (id) => {
+    const film = KOS_MAPA.get(id)?.polozka.data;
+    const s = film ? skoreDoma(film) : bobovoSkore(id);
+    return typeof s === "number" ? Math.round(s) : null;
+  };
   const radkyKose = [...SMAZANE].reverse()
-    .map((id) => {
+    .map((id) => ({ id, sk: skoreVKosi(id) }))
+    .sort((a, b) => (b.sk ?? -1) - (a.sk ?? -1))
+    .map(({ id, sk }) => {
       const { nazev, rok } = popisFilmuZId(id);
+      const bob = bobovoSkore(id) !== null;
       return `
       <li class="zeb-radek zeb-kos-radek" data-id="${encodeURIComponent(id)}">
+        <span class="zeb-kos-skore${bob ? " zeb-kos-bob" : ""}" title="${bob ? "Tvoje skóre ze žebříčku" : "Odhad skóre (AI)"}">${sk ?? "—"}</span>
         <span class="zeb-nazev-obal"><button type="button" class="zeb-nazev" title="Otevřít detail filmu">${escapeHtml(nazev)}${rok ? ` <span class="zeb-rok">${escapeHtml(rok)}</span>` : ""}</button></span>
         <button type="button" class="zeb-vratit" title="Vrátit do filmotéky">vrátit</button>
       </li>`;

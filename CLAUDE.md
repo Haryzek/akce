@@ -408,7 +408,10 @@ s počtem za film/seriál/dokument, `ZEB_ZALOZKA = "kos"`; slovo „koš" se do 
 hlavičky nevešlo). `aplikujTriaz` si je při odfiltrování schová do `KOS_MAPA`
 (`{polozka, index}`), takže z koše jde otevřít dashboard (`filmPodleId` tam sahá)
 a „vrátit" (`vratZKose`, sdílí ho i toast) — film se vrátí a `seradFilmyDoma` ho
-postaví na místo podle skóre. Nejčerstvěji smazané nahoře; do koše se nezařazuje
+postaví na místo podle skóre. Koš ukazuje u každého filmu skóre (neklikací kolečko,
+stejné číslo jako karta: Bobovo ze žebříčku zeleně, jinak AI, s dudlíkem po srážce)
+a řadí se podle něj od nejvyššího — Bob do koše hází i dobré filmy, na které zrovna
+nebyla nálada, a vrací se k nim; při shodě jde nahoru čerstvěji smazaný. Do koše se nezařazuje
 (čekající film se v záložce koše schová).
 Pasti: IMDb suggest řadí podle relevance, ne podle `rank` (podle popularity by „Pelíšky"
 skončily jako Dodgeball); starý český film najde jen dotaz „název rok"; OMDb `Year` je rok

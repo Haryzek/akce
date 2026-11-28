@@ -1730,6 +1730,26 @@ body.zebricek-otevreny .dash-zavrit {
   display: block;
 }
 
+/* skóre v koši: jen ukazatel (neklikací), tlumené kolečko; zelené = Bobovo ze žebříčku */
+.zeb-kos-skore {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-jemny);
+  color: var(--text-tlumeny);
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zeb-kos-skore.zeb-kos-bob {
+  border-color: var(--videno);
+  color: var(--videno);
+}
+
 .zeb-kos-radek .zeb-nazev {
   color: var(--text-tlumeny);
 }
